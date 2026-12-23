@@ -4,14 +4,24 @@ on:
     branches: [main]
   workflow_dispatch:
 jobs:
-  test-website:
+  build:
+    name: Build and Validate
     runs-on: ubuntu-latest
     steps:
-      - name: Get Website Code
-        uses: actions/checkout@v4
-      - name: Check Website File
+      - uses: actions/checkout@v4
+      - name: Verify Website File
         run: test -f index.html
-      - name: Test HTML Content
+      - name: Validate HTML Structure
         run: |
           grep -qi "<html" index.html
+          grep -qi "</html>" index.html
+  test:
+    name: Run Website Tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Required Content
+        run: |
           grep -qi "University Portal" index.html
+          grep -qi "Department of Computer Science" index.html
